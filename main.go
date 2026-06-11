@@ -252,5 +252,149 @@ func landingPageHTML() string {
 }
 
 func successPageHTML(from, toDisplay, toHref string) string {
-	return "<!-- success page placeholder -->"
+	continueLink := ""
+	if toHref != "" {
+		continueLink = fmt.Sprintf(`<a href="%s" class="btn primary" target="_blank" rel="noopener">Continue to %s</a>`, toHref, toDisplay)
+	}
+
+	return fmt.Sprintf(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirect Successful — Fastly Edge Demo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0f0f13;
+    color: #e2e2e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .container {
+    max-width: 600px;
+    padding: 2.5rem;
+    text-align: center;
+  }
+  .checkmark {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%%;
+    background: linear-gradient(135deg, #1b3a2d 0%%, #0f2920 100%%);
+    border: 2px solid #4ade80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2.2rem;
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4ade80 0%%, #22c55e 100%%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.2rem;
+  }
+  .detail {
+    background: #16161e;
+    border: 1px solid #2a2a36;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+    font-size: .9rem;
+    line-height: 1.7;
+    color: #b0b0c0;
+  }
+  .detail code {
+    background: #22222e;
+    padding: .15rem .45rem;
+    border-radius: 4px;
+    font-size: .85rem;
+    color: #ff6b6b;
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: #16161e;
+    border: 1px solid #2a2a36;
+    border-radius: 8px;
+    padding: .5rem .9rem;
+    font-size: .8rem;
+    color: #c0c0d0;
+  }
+  .flow-arrow { color: #4ade80; font-size: 1.2rem; }
+  .actions { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .65rem 1.4rem;
+    border-radius: 8px;
+    transition: transform .15s, opacity .15s;
+  }
+  .btn:hover { transform: translateY(-1px); opacity: .9; }
+  .btn.primary { background: #ff282d; color: #fff; }
+  .btn.secondary { background: #22222e; color: #c0c0d0; border: 1px solid #3a3a48; }
+  footer { position: fixed; bottom: 0; width: 100%%; padding: 1rem; text-align: center; font-size: .75rem; color: #555; }
+  footer a { color: #ff6b6b; text-decoration: none; }
+  .go-badge {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    background: #1a1a24;
+    border: 1px solid #2a2a36;
+    border-radius: 8px;
+    padding: .4rem .8rem;
+    font-size: .75rem;
+    color: #00ADD8;
+    opacity: .85;
+    z-index: 1000;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="checkmark">&#10003;</div>
+  <h1>Redirect Successful!</h1>
+
+  <div class="flow">
+    <span class="flow-step"><code>%s</code></span>
+    <span class="flow-arrow">&#8594;</span>
+    <span class="flow-step">Edge Lookup</span>
+    <span class="flow-arrow">&#8594;</span>
+    <span class="flow-step">/success</span>
+  </div>
+
+  <div class="detail">
+    <p>You visited <code>%s</code> and Fastly instantly redirected you here &mdash; entirely at the edge, with zero origin round-trip.</p>
+    <br>
+    <p>In a real scenario, you would now be at:<br><code>%s</code></p>
+    <br>
+    <p>This redirect was resolved by looking up the path in a <code>Config Store</code> &mdash; Fastly&rsquo;s globally distributed key-value store &mdash; and returning an HTTP redirect in sub-millisecond time.</p>
+  </div>
+
+  <div class="actions">
+    <a href="/" class="btn secondary">&#8592; Back to Demo</a>
+    %s
+  </div>
+</div>
+<footer>Powered by <a href="https://www.fastly.com/products/compute" target="_blank" rel="noopener">Fastly Compute</a></footer>
+<div class="go-badge">Built with Go</div>
+</body>
+</html>`, from, from, toDisplay, continueLink)
 }
