@@ -1,0 +1,16 @@
+authors = ["developer@example.com"]
+description = "Bulk URL redirects at the edge using Fastly Compute and Config Store (Go)"
+language = "go"
+manifest_version = 3
+name = "fastly-bulk-redirects-go"
+
+[local_server]
+  [local_server.config_stores]
+    [local_server.config_stores.redirects]
+      file = "local_stores/redirects.json"
+      format = "json"
+
+[setup]
+  [setup.config_stores]
+    [setup.config_stores.redirects]
+      description = "Bulk URL redirect table — maps source paths to destination URLs with status codes"
