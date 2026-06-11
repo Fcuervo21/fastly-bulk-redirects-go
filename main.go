@@ -106,7 +106,149 @@ func escapeAttr(s string) string {
 }
 
 func landingPageHTML() string {
-	return "<!-- landing page placeholder -->"
+	type route struct {
+		path, dest, label string
+		status            int
+	}
+
+	routes := []route{
+		{"/promo", "fastly.com", "Promo (temporary)", 302},
+		{"/old-blog", "fastly.com/blog", "Old Blog (permanent)", 301},
+		{"/legacy/about-us", "fastly.com/about", "Legacy About Us", 301},
+		{"/docs/v1", "docs.fastly.com", "Docs v1 → v2", 301},
+		{"/careers", "fastly.com/about/careers", "Careers", 301},
+		{"/sale", "fastly.com/products/compute", "Compute Platform", 302},
+	}
+
+	var cards strings.Builder
+	for _, r := range routes {
+		badgeClass := "permanent"
+		if r.status == 302 {
+			badgeClass = "temporary"
+		}
+		fmt.Fprintf(&cards, `
+    <a href="%s" class="card">
+      <div class="card-header">
+        <code class="path">%s</code>
+        <span class="badge %s">%d</span>
+      </div>
+      <p class="dest">→ %s</p>
+      <p class="label">%s</p>
+    </a>`, r.path, r.path, badgeClass, r.status, r.dest, r.label)
+	}
+
+	return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fastly Bulk Redirects — Edge Demo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0f0f13;
+    color: #e2e2e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: 100%;
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    background: linear-gradient(170deg, #1a1a24 0%, #0f0f13 100%);
+    border-bottom: 1px solid #2a2a36;
+  }
+  header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff282d 0%, #ff6b6b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: .4rem;
+  }
+  header p { color: #9090a0; font-size: .95rem; max-width: 520px; margin: 0 auto; line-height: 1.5; }
+  main { width: 100%; max-width: 780px; padding: 2rem 1rem 3rem; }
+  .how-it-works {
+    background: #16161e;
+    border: 1px solid #2a2a36;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .how-it-works h2 { font-size: 1rem; color: #c0c0d0; margin-bottom: .75rem; }
+  .how-it-works p { font-size: .85rem; color: #8888a0; line-height: 1.65; }
+  .how-it-works code { background: #22222e; padding: .15rem .4rem; border-radius: 4px; font-size: .8rem; color: #ff6b6b; }
+  h3 { font-size: 1rem; color: #a0a0b4; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .08em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .75rem; }
+  .card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: #16161e;
+    border: 1px solid #2a2a36;
+    border-radius: 10px;
+    padding: 1.1rem;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: #ff282d; transform: translateY(-2px); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+  .path { font-size: .9rem; color: #fff; }
+  .badge {
+    font-size: .65rem;
+    font-weight: 700;
+    padding: .2rem .5rem;
+    border-radius: 20px;
+    letter-spacing: .04em;
+  }
+  .badge.permanent { background: #1b3a2d; color: #4ade80; }
+  .badge.temporary { background: #3a2e1b; color: #fbbf24; }
+  .dest { font-size: .75rem; color: #7070a0; margin-bottom: .3rem; word-break: break-all; }
+  .label { font-size: .8rem; color: #9090a8; }
+  footer { padding: 1.5rem; text-align: center; font-size: .75rem; color: #555; }
+  footer a { color: #ff6b6b; text-decoration: none; }
+  .go-badge {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    background: #1a1a24;
+    border: 1px solid #2a2a36;
+    border-radius: 8px;
+    padding: .4rem .8rem;
+    font-size: .75rem;
+    color: #00ADD8;
+    opacity: .85;
+    z-index: 1000;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fastly Bulk Redirects</h1>
+  <p>An edge-powered redirect engine built on Fastly Compute and Config Store. Zero origin, sub-millisecond redirects at the edge.</p>
+</header>
+<main>
+  <div class="how-it-works">
+    <h2>How it works</h2>
+    <p>
+      Incoming request paths are looked up in a <code>Config Store</code> — Fastly's
+      globally distributed key-value store. Each entry maps a source path to a
+      <code>status:destination</code> pair (e.g. <code>301:https://fastly.com/blog</code>).
+      The Compute service reads the entry, extracts the HTTP status code and target URL,
+      and returns an instant redirect — all at the edge, with no origin round-trip.
+    </p>
+  </div>
+  <h3>Try the redirects</h3>
+  <div class="grid">` + cards.String() + `</div>
+</main>
+<footer>Powered by <a href="https://www.fastly.com/products/compute" target="_blank" rel="noopener">Fastly Compute</a></footer>
+<div class="go-badge">Built with Go</div>
+</body>
+</html>`
 }
 
 func successPageHTML(from, toDisplay, toHref string) string {
