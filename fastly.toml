@@ -4,6 +4,9 @@ language = "go"
 manifest_version = 3
 name = "fastly-bulk-redirects-go"
 
+[scripts]
+  build = "GOARCH=wasm GOOS=wasip1 go build -o bin/main.wasm ."
+
 [local_server]
   [local_server.config_stores]
     [local_server.config_stores.redirects]
